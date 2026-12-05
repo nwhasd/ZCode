@@ -29,6 +29,7 @@ import {
 } from "./workspaceFileIgnore.js";
 import { createServiceLogger } from "../logger/serviceLogger.js";
 import { getConversationWorkspaceDir } from "../paths.js";
+import { decodeTextFileBytes } from "./textEncoding.js";
 const DEFAULT_TEXT_READ_BYTES = 128 * 1024;
 const MAX_TEXT_READ_BYTES = 256 * 1024;
 const DEFAULT_MEDIA_PREVIEW_BYTES = 4 * 1024 * 1024;
@@ -577,11 +578,16 @@ export function createFileService(options: CreateFileServiceOptions = {}): IFile
         const { bytesRead } = await handle.read(buffer, 0, readLength, offset);
         const chunk = buffer.subarray(0, bytesRead);
         const isBinary = isProbablyBinary(chunk);
+        // 修复乱码：GBK（Windows 记事本 / 早期 VS 的默认代码页）文件此前被一律按 UTF-8 解码，
+        // 中文全变成 U+FFFD。这里按“严格 UTF-8 → GBK”的顺序识别实际编码，并把结果回传，
+        // 供预览区提示当前文件不是 UTF-8。
+        const decoded = isBinary ? { content: "", encoding: "utf-8" as const } : decodeTextFileBytes(chunk);
         // 性能说明：文本读取始终受 256KB 硬上限约束，调用方可据 truncated 决定是否展示，
         // 避免大文件或远程文件一次性 readFile 把 utility process 和 renderer 一起拖慢。
         return {
           path: params.path,
-          content: isBinary ? "" : chunk.toString("utf-8"),
+          content: decoded.content,
+          encoding: decoded.encoding,
           offset,
           bytesRead,
           totalBytes: fileStat.size,

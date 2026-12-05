@@ -46,6 +46,11 @@ export interface FileTextSlice {
   totalBytes: number;
   truncated: boolean;
   isBinary: boolean;
+  /**
+   * 实际用于解码的编码。缺省（旧 Host 返回）按 UTF-8 处理。
+   * 目前为 "utf-8" | "gbk"，用于在预览区提示用户文件不是 UTF-8。
+   */
+  encoding?: string;
 }
 
 export interface FileMediaPreview {
