@@ -3989,6 +3989,17 @@ const zhCN: Record<string, string> = {
   "settings.browser.htmlClickOpensBrowserDescription":
     "开启后，在文件树中单击本地 .html 文件会在内置浏览器中打开；关闭时打开源码预览。右键菜单的「打开」始终打开源码预览。",
   "settings.browser.htmlClickOpensBrowserSaveError": "保存打开方式失败，请重试",
+  "settings.newFileEncoding.globalLabel": "新建文件编码",
+  "settings.newFileEncoding.globalDescription":
+    "Agent 新建文件时使用的编码。编辑或覆盖已有文件时，始终沿用该文件原有的编码。",
+  "settings.newFileEncoding.workspaceLabel": "本工作区的新建文件编码",
+  "settings.newFileEncoding.workspaceDescription":
+    "保存在 .zcode/settings.json，优先级高于全局设置。当前继承：{encoding}。",
+  "settings.newFileEncoding.workspaceInherit": "跟随全局设置",
+  "settings.newFileEncoding.noWorkspace": "打开一个工作区后，才能配置工作区级编码。",
+  "settings.newFileEncoding.saveFailed": "保存编码设置失败，请重试",
+  "settings.newFileEncoding.option.utf8": "UTF-8",
+  "settings.newFileEncoding.option.gbk": "GBK",
   "settings.browser.security.section": "安全",
   "settings.embeddedBrowserAllowInsecureCertificates": "忽略证书校验",
   "settings.embeddedBrowserAllowInsecureCertificatesDescription":

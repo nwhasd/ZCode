@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import { access, open, readFile, realpath, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
+import { decodeTextFileBytes } from "../../file/textEncoding.js";
 import type {
   GitBranchMutationIssue,
   GitChangeKind,
@@ -554,7 +555,10 @@ export async function buildUntrackedTextDiffResult(
     }
 
     const normalizedPath = normalizeGitPath(repoRelativePath);
-    const { lines, hasTrailingNewline } = splitUntrackedText(content.toString("utf-8"));
+    // 修复原因：未跟踪文件直接 toString("utf-8") 会把 GBK 仓库的中文解成 U+FFFD，
+    // diff 与「原始/修改」两侧都会是一片乱码。统一走编码识别。
+    const decodedContent = decodeTextFileBytes(content).content;
+    const { lines, hasTrailingNewline } = splitUntrackedText(decodedContent);
     const patchLines = ["--- /dev/null", `+++ b/${normalizedPath}`];
 
     if (lines.length > 0) {
@@ -570,7 +574,7 @@ export async function buildUntrackedTextDiffResult(
       availability: "patch",
       patch: `${patchLines.join("\n")}\n`,
       beforeContent: "",
-      afterContent: content.toString("utf-8"),
+      afterContent: decodedContent,
       summary: null,
     };
   } catch {

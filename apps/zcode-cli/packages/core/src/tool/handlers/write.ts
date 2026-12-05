@@ -18,6 +18,7 @@ import {
   type TraceContext,
 } from "@zcode/contracts";
 import { createStructuredPatch } from "../diff.js";
+import { newFileEncodingWriteOptions } from "@zcode/shared";
 import { stampMemoryOriginSessionId } from "../../memory/origin-session.js";
 import { isWorkflowDraftPath } from "../../permission/workflow-draft-path.js";
 import { resolveWorkspacePath } from "../path-policy.js";
@@ -133,6 +134,9 @@ export const writeHandler: ToolHandler = async (input, context) => {
     memoryRoot: context.memoryRoot,
     sessionId: context.sessionId,
   });
+  // 编码策略：覆盖已有文件时沿用读到的原编码（用户要求「只编辑不改变编码」）；
+  // 只有目标文件不存在（originalFile === null）才使用设置里的新建文件默认编码。
+  const newFileOptions = newFileEncodingWriteOptions(context.newFileEncoding);
   const writeStartedAt = Date.now();
   // 草稿免确认只看字符串（permission/workflow-draft-path.ts）；字符串在草稿目录内时，真实落点
   // 由适配器在写入执行点逐级核验，防止 `.zcode/workflow-drafts` 被链接到项目外（ZP-20261110-04）。
@@ -146,7 +150,9 @@ export const writeHandler: ToolHandler = async (input, context) => {
     {
       path: filePath,
       content: contentToWrite,
-      encoding: originalEncoding,
+      // 只有目标文件不存在（originalFile === null）才算新建；已有文件一律用读到的原编码，
+      // 即使某个 port 没返回 encoding 也不能回落到设置值，否则会改写已有文件的编码。
+      encoding: originalFile === null ? newFileOptions.encoding : originalEncoding,
       lineEndings: originalLineEndings,
       createParents: true,
       atomic: true,

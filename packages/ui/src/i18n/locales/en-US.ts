@@ -4269,6 +4269,17 @@ const enUS: Record<string, string> = {
   "settings.browser.htmlClickOpensBrowserDescription":
     "When on, clicking a local .html file in the file tree opens it in the built-in browser. When off, it opens the source preview. Open in the context menu always opens the source preview.",
   "settings.browser.htmlClickOpensBrowserSaveError": "Couldn't save the setting. Try again.",
+  "settings.newFileEncoding.globalLabel": "New file encoding",
+  "settings.newFileEncoding.globalDescription":
+    "Encoding used when the agent creates a new file. Editing or overwriting an existing file always keeps that file's original encoding.",
+  "settings.newFileEncoding.workspaceLabel": "New file encoding for this workspace",
+  "settings.newFileEncoding.workspaceDescription":
+    "Stored in .zcode/settings.json and takes precedence over the global setting. Currently inheriting: {encoding}.",
+  "settings.newFileEncoding.workspaceInherit": "Follow global setting",
+  "settings.newFileEncoding.noWorkspace": "Open a workspace to configure a per-workspace encoding.",
+  "settings.newFileEncoding.saveFailed": "Couldn't save the encoding setting. Try again.",
+  "settings.newFileEncoding.option.utf8": "UTF-8",
+  "settings.newFileEncoding.option.gbk": "GBK",
   "settings.browser.security.section": "Security",
   "settings.embeddedBrowserAllowInsecureCertificates": "Ignore certificate errors",
   "settings.embeddedBrowserAllowInsecureCertificatesDescription":

@@ -7,6 +7,7 @@ import type { WorkspacePurpose } from "./workspacePurpose.js";
 import type { DynamicWorkflowMode } from "./dynamic-workflow-feature.js";
 import type { EmbeddedBrowserViewportPreference } from "./browser-use/command-metadata.js";
 import type { AppToolSearchMode } from "./app-runtime-preferences.js";
+import type { NewFileEncoding } from "./newFileEncoding.js";
 
 // ── Domain types ──
 
@@ -301,6 +302,12 @@ export interface AppSettings {
   embeddedBrowserAllowInsecureCertificates?: boolean;
   /** 文件树单击本地 .html 文件时在内置浏览器打开（默认 false：沿用源码预览）。右键「打开」始终是源码预览。 */
   fileTreeHtmlClickOpensBrowser?: boolean;
+  /**
+   * 新建文件的默认编码（全局）。只在目标文件不存在时生效：
+   * 覆盖或编辑已有文件始终沿用该文件的原编码，不会被这项设置改写。
+   * 工作区可用 `<workspace>/.zcode/settings.json` 的同名字段覆盖。
+   */
+  newFileEncoding?: NewFileEncoding;
   /** 人类用户主动打开 Browser tab 时的一次性显示偏好；Agent Browser Use 不读写。 */
   embeddedBrowserViewportPreference?: EmbeddedBrowserViewportPreference;
   /**

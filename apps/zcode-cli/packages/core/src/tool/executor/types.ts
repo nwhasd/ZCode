@@ -1,4 +1,5 @@
 import type { ToolSearchExecutionContext } from "@zcode/contracts";
+import type { NewFileEncoding } from "@zcode/shared";
 import type { SessionControlBinding } from "../session-control/contract.js";
 import type {
   AgentExecutionTelemetryPort,
@@ -157,6 +158,8 @@ export interface ToolExecutorOptions {
   getWorkingDirectory?: () => string;
   setWorkingDirectory?: (cwd: string) => Promise<void> | void;
   getWorkspaceRoot?: () => string;
+  /** 新建文件默认编码解析器；缺省时所有新建文件沿用 UTF-8（无 BOM）。 */
+  resolveNewFileEncoding?: (workspaceRoot: string) => NewFileEncoding;
   getMemoryRoot?: () => string | undefined;
   traceContext?: TraceContext;
   mode?: CollaborationMode;
@@ -298,6 +301,11 @@ export interface ToolExecutorDeps {
   getWorkingDirectory: () => string;
   setWorkingDirectory?: (cwd: string) => Promise<void> | void;
   getWorkspaceRoot: () => string;
+  /**
+   * 解析当前工作区新建文件的默认编码（工作区设置 > 全局设置 > utf8）。
+   * 只影响创建新文件；覆盖或编辑已有文件始终沿用该文件的原编码。
+   */
+  resolveNewFileEncoding?: (workspaceRoot: string) => NewFileEncoding;
   workspaceIdentity?: string;
   workspaceKey?: string;
   remoteSessionId?: string;

@@ -8,6 +8,7 @@ import { SUPPORTED_LOCALES, type AppSettings } from "./protocol.js";
 import { resolvePersistedUiLocale, resolvePersistedUiLocalePreference } from "./locale.js";
 import { REMOTE_ASSET_INSTALL_MODES } from "./remoteAssetInstallMode.js";
 import { isKnownRemoteResourcePackageId } from "./remoteResourcePackages.js";
+import { NEW_FILE_ENCODINGS } from "./newFileEncoding.js";
 import { wslUserSchema } from "./wslUserValidation.js";
 import { ZCODE_ENABLED_AGENT_PROVIDERS } from "./zcode-agent-policy.js";
 import { DYNAMIC_WORKFLOW_MODES } from "./dynamic-workflow-feature.js";
@@ -546,6 +547,9 @@ const appSettingsObjectSchema = z.object({
   preinstalledToolsAgentDisabled: z.array(z.string().min(1)).optional(),
   embeddedBrowserAllowInsecureCertificates: z.boolean().default(false),
   fileTreeHtmlClickOpensBrowser: z.boolean().default(false),
+  // 新建文件编码：必须同时出现在完整 schema 和 patch schema，否则 zod 的 strip 会把
+  // 用户选择静默丢掉（SettingService 合并后还要再过一次完整 schema）。
+  newFileEncoding: z.enum(NEW_FILE_ENCODINGS).optional(),
   embeddedBrowserViewportPreference: embeddedBrowserViewportPreferenceSchema.default(
     DEFAULT_EMBEDDED_BROWSER_VIEWPORT_PREFERENCE,
   ),
@@ -658,6 +662,7 @@ export const appSettingsPatchSchema = z.object({
   preinstalledToolsAgentDisabled: z.array(z.string().min(1)).optional(),
   embeddedBrowserAllowInsecureCertificates: z.boolean().optional(),
   fileTreeHtmlClickOpensBrowser: z.boolean().optional(),
+  newFileEncoding: z.enum(NEW_FILE_ENCODINGS).optional(),
   embeddedBrowserViewportPreference: embeddedBrowserViewportPreferenceSchema.optional(),
   computerUseComposerEntryHidden: z.boolean().optional(),
   taskAutoArchiveEnabled: z.boolean().optional(),

@@ -614,6 +614,7 @@ async function executeToolCallImpl(
         setWorkingDirectory: deps.setWorkingDirectory,
         workingDirectory: guardedWorkingDirectory ?? deps.getWorkingDirectory(),
         workspaceRoot: deps.getWorkspaceRoot(),
+        newFileEncoding: deps.resolveNewFileEncoding?.(deps.getWorkspaceRoot()),
         workspaceIdentity: deps.workspaceIdentity,
         workspaceKey: deps.workspaceKey,
         remoteSessionId: deps.remoteSessionId,

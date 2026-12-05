@@ -129,6 +129,7 @@ import {
   loadZCodeAgentProfiles,
 } from "../subagents.js";
 import { createRuntimeAiSdkModelExecutionConfig } from "../model-config.js";
+import { createNewFileEncodingResolver } from "./new-file-encoding.js";
 import { withOfficialCommandEnv } from "../official-command-endpoint/index.js";
 import { ApiProviderModelRuntime } from "./provider-registry-model-runtime.js";
 import {
@@ -1088,6 +1089,9 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       topicResourcePort: options.topicResourcePort,
       pluginDiscoveryPort: options.pluginDiscoveryPort,
       appVersion,
+      // 新建文件默认编码：工作区 .zcode/settings.json > 全局 setting.json > utf8。
+      // 只影响创建新文件；覆盖/编辑已有文件沿用原编码（见 Write/Edit/ApplyPatch handler）。
+      resolveNewFileEncoding: createNewFileEncodingResolver(),
       traceContext,
     });
     markRuntimeConstructed({

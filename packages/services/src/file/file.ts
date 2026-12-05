@@ -5,6 +5,7 @@ import type {
   FileStat,
   WorkspaceFileEntry,
   FileTextSlice,
+  WorkspaceSettingsFile,
 } from "@zcode/shared";
 import { ServiceChannels } from "@zcode/shared";
 import { createServiceDescriptor } from "../descriptors.js";
@@ -88,6 +89,19 @@ export interface IFileService {
     expectedContent: string;
     content: string;
   }): Promise<{ written: boolean }>;
+  /**
+   * 工作区级设置（`<rootPath>/.zcode/settings.json`）。文件缺失或损坏时返回空对象，
+   * 由调用方按「未配置」处理并回落到全局设置。
+   */
+  readWorkspaceSettings(params: { rootPath: string }): Promise<WorkspaceSettingsFile>;
+  /**
+   * 写回工作区级设置：保留文件里已有但本服务不认识的字段，只覆盖传入的键。
+   * 传 `newFileEncoding: undefined` 表示删除该键（回落到全局设置）。
+   */
+  writeWorkspaceSettings(params: {
+    rootPath: string;
+    settings: WorkspaceSettingsFile;
+  }): Promise<void>;
 }
 
 export const IFileService = createServiceDescriptor<IFileService>(ServiceChannels.File);

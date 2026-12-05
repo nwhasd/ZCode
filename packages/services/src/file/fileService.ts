@@ -9,8 +9,14 @@ import type {
   FileMediaPreview,
   FileTextSlice,
   WorkspaceFileEntry,
+  WorkspaceSettingsFile,
 } from "@zcode/shared";
-import { getMediaPreviewFormat, REMOTE_WORKSPACE_PREPARATION_TIMEOUT_MS } from "@zcode/shared";
+import {
+  getMediaPreviewFormat,
+  isNewFileEncoding,
+  REMOTE_WORKSPACE_PREPARATION_TIMEOUT_MS,
+  WORKSPACE_SETTINGS_PATH_SEGMENTS,
+} from "@zcode/shared";
 import { packWorkspaceFileEntries } from "@zcode/shared/workspaceFileEntriesCodec";
 import type { IFileService, WorkspaceFileSearchParams } from "./file.js";
 import { WORKSPACE_FILE_SEARCH_DISPLAY_CAP } from "@zcode/shared/workspaceFileSearch";
@@ -735,6 +741,48 @@ export function createFileService(options: CreateFileServiceOptions = {}): IFile
       content: string;
     }): Promise<void> {
       await writeWorkspaceFileSearchIgnore(params.rootPath, params.content);
+    },
+    async readWorkspaceSettings(params: { rootPath: string }): Promise<WorkspaceSettingsFile> {
+      const filePath = join(params.rootPath, ...WORKSPACE_SETTINGS_PATH_SEGMENTS);
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(await readFile(filePath, "utf8"));
+      } catch {
+        // 文件缺失、JSON 损坏都按「未配置」处理：设置读不出来不应阻断写文件。
+        return {};
+      }
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return {};
+      }
+      const raw = (parsed as { newFileEncoding?: unknown }).newFileEncoding;
+      return isNewFileEncoding(raw) ? { newFileEncoding: raw } : {};
+    },
+    async writeWorkspaceSettings(params: {
+      rootPath: string;
+      settings: WorkspaceSettingsFile;
+    }): Promise<void> {
+      const dir = join(params.rootPath, WORKSPACE_SETTINGS_PATH_SEGMENTS[0]);
+      const filePath = join(params.rootPath, ...WORKSPACE_SETTINGS_PATH_SEGMENTS);
+      await mkdir(dir, { recursive: true });
+
+      // 保留同文件里其他工具写入的未知字段，只覆盖本服务认识的键。
+      let existing: Record<string, unknown> = {};
+      try {
+        const parsed: unknown = JSON.parse(await readFile(filePath, "utf8"));
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          existing = parsed as Record<string, unknown>;
+        }
+      } catch {
+        existing = {};
+      }
+
+      const next: Record<string, unknown> = { ...existing };
+      if (params.settings.newFileEncoding === undefined) {
+        delete next.newFileEncoding;
+      } else {
+        next.newFileEncoding = params.settings.newFileEncoding;
+      }
+      await writeFile(filePath, `${JSON.stringify(next, null, 2)}\n`, "utf-8");
     },
   };
 }

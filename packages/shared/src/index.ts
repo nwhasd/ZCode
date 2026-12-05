@@ -1,4 +1,15 @@
 export { cloudContentPayloadSchema, contentBundleSchema } from "./cloudContent.js";
+export {
+  DEFAULT_NEW_FILE_ENCODING,
+  GLOBAL_SETTINGS_PATH_SEGMENTS,
+  NEW_FILE_ENCODINGS,
+  WORKSPACE_SETTINGS_PATH_SEGMENTS,
+  isNewFileEncoding,
+  newFileEncodingWriteOptions,
+  normalizeNewFileEncoding,
+  resolveZcodeHomeDir,
+} from "./newFileEncoding.js";
+export type { NewFileEncoding, WorkspaceSettingsFile } from "./newFileEncoding.js";
 export * from "./networkCapture.js";
 export type {
   CloudContentPayload,

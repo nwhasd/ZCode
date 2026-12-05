@@ -313,6 +313,20 @@ export const SETTINGS_SEARCH_ITEMS = [
     description: "settings.browser.htmlClickOpensBrowserDescription",
     visibility: "desktop",
   },
+  {
+    // 索引 id 同时用作搜索结果的文案键（SettingsSearch 直接 formatMessage({ id: item.id })），
+    // 所以这里必须指向 Label 键，而不是不带后缀的分组名。
+    id: "settings.newFileEncoding.globalLabel",
+    section: "general",
+    description: "settings.newFileEncoding.globalDescription",
+    visibility: "all",
+  },
+  {
+    id: "settings.newFileEncoding.workspaceLabel",
+    section: "general",
+    description: "settings.newFileEncoding.workspaceDescription",
+    visibility: "all",
+  },
 ] as const satisfies readonly {
   id: string;
   section: SettingsSectionId;

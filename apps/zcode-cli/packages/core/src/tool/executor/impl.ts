@@ -93,6 +93,7 @@ export class ToolExecutorImpl implements ToolExecutor {
           options.getWorkingDirectory?.() ??
           options.workingDirectory ??
           "."),
+      resolveNewFileEncoding: options.resolveNewFileEncoding,
       workspaceIdentity: options.workspaceIdentity,
       workspaceKey: options.workspaceKey,
       remoteSessionId: options.remoteSessionId,

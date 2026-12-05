@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
+import { decodeTextFileBytes } from "../../file/textEncoding.js";
 import { DEFAULT_GIT_COMMAND_TIMEOUT_MS, DEFAULT_GIT_OUTPUT_BYTES } from "../config.js";
 import {
   createGitEnvironmentProvider,
@@ -124,8 +125,8 @@ export function createGitCommandProvider(options?: {
       const startedAt = Date.now();
 
       return await new Promise<GitCommandExecutionResult>((resolve) => {
-        let stdout = "";
-        let stderr = "";
+        const stdoutChunks: Buffer[] = [];
+        const stderrChunks: Buffer[] = [];
         let stdoutBytes = 0;
         let stderrBytes = 0;
         let timedOut = false;
@@ -151,8 +152,8 @@ export function createGitCommandProvider(options?: {
             binaryPath,
             cwd: command.cwd,
             args: command.args,
-            stdout,
-            stderr,
+            stdout: decodeGitOutput(stdoutChunks),
+            stderr: decodeGitOutput(stderrChunks),
             exitCode,
             signal,
             durationMs,
@@ -231,15 +232,17 @@ export function createGitCommandProvider(options?: {
             return;
           }
 
-          const text = chunk.toString("utf-8");
-          command.onOutput?.({ stream: target, text });
+          // 修复原因：git 输出的是文件原始字节。GBK 仓库里的 diff 若逐块 toString("utf-8")，
+          // 中文会全部变成 U+FFFD（预览里显示成一片 �）。这里保留原始字节，等命令结束后
+          // 按实际编码整体解码；实时回调仍然用宽松 UTF-8，只服务进度展示，不影响最终结果。
           if (target === "stdout") {
-            stdout += text;
+            stdoutChunks.push(chunk);
             stdoutBytes += byteLength;
           } else {
-            stderr += text;
+            stderrChunks.push(chunk);
             stderrBytes += byteLength;
           }
+          command.onOutput?.({ stream: target, text: chunk.toString("utf-8") });
         };
 
         const appendStdoutChunk = (chunk: Buffer) => appendChunk(chunk, "stdout");
@@ -250,7 +253,10 @@ export function createGitCommandProvider(options?: {
           // 之前这里 reject 会在某些 fire-and-forget 调用链里变成 unhandled rejection，
           // 进而让 Vitest 出现整批超时假红。这里统一降级为“命令失败结果”，
           // 由上层按既有 ensureGitCommandSucceeded 语义处理，避免把异常泄漏成进程级未捕获拒绝。
-          stderr = error instanceof Error ? error.message : String(error);
+          stderrChunks.length = 0;
+          stderrChunks.push(
+            Buffer.from(error instanceof Error ? error.message : String(error), "utf8"),
+          );
           settle(buildResult(-2, null));
         });
         child.stdout?.on("data", appendStdoutChunk);
@@ -261,4 +267,17 @@ export function createGitCommandProvider(options?: {
       });
     },
   };
+}
+
+/**
+ * 解码 git 命令的输出。
+ *
+ * git 把文件字节原样吐出来（diff 里既有 ASCII 头，也有文件内容），所以不能假定 UTF-8。
+ * 复用文件预览的识别逻辑：严格 UTF-8 优先，失败再按 GBK 等中文编码回退。
+ */
+function decodeGitOutput(chunks: readonly Buffer[]): string {
+  if (chunks.length === 0) {
+    return "";
+  }
+  return decodeTextFileBytes(Buffer.concat(chunks)).content;
 }

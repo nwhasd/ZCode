@@ -1,6 +1,7 @@
 import type { ToolSearchExecutionContext, ToolSearchMode } from "@zcode/contracts";
 import type { SessionControlBinding } from "../tool/session-control/contract.js";
 import type { ExecutionState, RequestVerificationReason } from "@zcode/shared";
+import type { NewFileEncoding } from "@zcode/shared";
 import type { GetAgentDefinitions, LoadAgentDefinitions } from "../subagent/definitions.js";
 import type { RuntimeInputPresentation, TurnExecutionModelFallbackReason } from "@zcode/contracts";
 /* eslint-disable max-lines -- Runtime 类型集中承载 core/runtime 对外结构，拆分需要单独迁移。 */
@@ -474,6 +475,11 @@ export interface AgentRuntimeDeps {
   now?: () => Date;
   isRemoteWorkspace?: () => boolean;
   memoryRoot?: string;
+  /**
+   * 新建文件默认编码解析器（工作区设置 > 全局设置 > utf8）。
+   * 只作用于创建新文件；覆盖或编辑已有文件始终沿用原编码。
+   */
+  resolveNewFileEncoding?: (workspaceRoot: string) => NewFileEncoding;
 }
 
 export interface RuntimeModelFactoryInput {

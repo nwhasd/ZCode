@@ -262,6 +262,7 @@ function createRuntimeToolExecutor(
     getWorkingDirectory: () => runtime.workingDirectory,
     setWorkingDirectory: runtime.setWorkingDirectory.bind(runtime),
     getWorkspaceRoot: () => runtime.workspaceRoot,
+    resolveNewFileEncoding: deps.resolveNewFileEncoding,
     workspaceIdentity: runtime.config.workspaceIdentity?.toString(),
     workspaceKey: runtime.config.workspaceKey,
     remoteSessionId: runtime.config.remoteSessionId,

@@ -107,6 +107,7 @@ import {
 } from "@/settings-search/index.js";
 import { resolveComputerUseAvailability } from "@/settings/computerUseAvailability.js";
 import { MigrationSection } from "@/settings/MigrationSection.js";
+import { NewFileEncodingSection } from "@/settings/NewFileEncodingSection.js";
 import { SETTINGS_FRAME_CONTENT_CLASSNAME } from "@/settings/SettingsPageParts.js";
 import {
   SettingsBreadcrumbProvider,
@@ -1831,99 +1832,109 @@ export function SettingsPage({
                         ) : null}
                         <div className="space-y-8">
                           {activeSection === "general" ? (
-                            <GeneralSectionContent
-                              localePreference={localePreference}
-                              interfaceMode={interfaceMode}
-                              setInterfaceMode={setInterfaceMode}
-                              isDesktop={isDesktop}
-                              isWindowsDesktop={isWindowsDesktop}
-                              isLinuxDesktop={isLinuxDesktop}
-                              linuxCloseToTray={linuxCloseToTray}
-                              platform={platform}
-                              notificationEnabled={notificationEnabled}
-                              notificationSoundEnabled={notificationSoundEnabled}
-                              closeToTrayOnWindows={closeToTrayOnWindows}
-                              keepAwakeWhileRunning={sharedSettings?.keepAwakeWhileRunning ?? false}
-                              mobilePushEnabled={sharedSettings?.mobilePushEnabled ?? true}
-                              onMobilePushEnabledChange={handleMobilePushEnabledChange}
-                              desktopChromiumHardwareAccelerationEnabled={
-                                desktopChromiumHardwareAccelerationEnabled
-                              }
-                              receivePreviewUpdates={receivePreviewUpdates}
-                              autoDownloadAndInstallUpdates={autoDownloadAndInstallUpdates}
-                              dataBaseDir={dataBaseDir}
-                              terminalInheritSystemProfile={terminalInheritSystemProfile}
-                              terminalFontFamily={terminalFontFamily}
-                              integratedTerminalShell={integratedTerminalShell}
-                              integratedTerminalShellOptions={integratedTerminalShellOptions}
-                              httpProxy={httpProxy}
-                              httpProxyNoProxy={httpProxyNoProxy}
-                              httpProxyCaCertPath={httpProxyCaCertPath}
-                              defaultHomeDir={defaultHomeDir}
-                              showIntegratedTerminalShell={hostPlatform === "win32"}
-                              setLocalePreference={handleFooterLocaleChange}
-                              setNotificationEnabled={(enabled) =>
-                                runUserAction({
-                                  input: {
-                                    featureId: "settings.notification",
-                                    action: "toggle_notification",
-                                    trigger: "switch",
-                                  },
-                                  operation: () => setNotificationEnabled(enabled),
-                                  completed: {
-                                    resultSource: "local_commit",
-                                    stateAfter: enabled ? "enabled" : "disabled",
-                                  },
-                                  failureStage: "local_commit",
-                                })
-                              }
-                              setNotificationSoundEnabled={(enabled) =>
-                                runUserAction({
-                                  input: {
-                                    featureId: "settings.notification",
-                                    action: "toggle_notification_sound",
-                                    trigger: "switch",
-                                  },
-                                  operation: () => setNotificationSoundEnabled(enabled),
-                                  completed: {
-                                    resultSource: "local_commit",
-                                    stateAfter: enabled ? "enabled" : "disabled",
-                                  },
-                                  failureStage: "local_commit",
-                                })
-                              }
-                              onDataBaseDirChange={handleDataBaseDirChange}
-                              onSelectDataBaseDir={selectDirectory}
-                              onTerminalInheritSystemProfileChange={
-                                handleTerminalInheritSystemProfileChange
-                              }
-                              onTerminalFontFamilyChange={handleTerminalFontFamilyChange}
-                              onIntegratedTerminalShellChange={handleIntegratedTerminalShellChange}
-                              onHttpProxyChange={handleHttpProxyChange}
-                              onHttpProxyNoProxyChange={handleHttpProxyNoProxyChange}
-                              onHttpProxyCaCertPathChange={handleHttpProxyCaCertPathChange}
-                              onCloseToTrayOnWindowsChange={handleCloseToTrayOnWindowsChange}
-                              onKeepAwakeWhileRunningChange={handleKeepAwakeWhileRunningChange}
-                              onDesktopChromiumHardwareAccelerationChange={
-                                handleDesktopChromiumHardwareAccelerationChange
-                              }
-                              onReceivePreviewUpdatesChange={handleReceivePreviewUpdatesChange}
-                              onAutoDownloadAndInstallUpdatesChange={
-                                handleAutoDownloadAndInstallUpdatesChange
-                              }
-                              onOpenOnboardingDialog={() =>
-                                runUserAction({
-                                  input: {
-                                    featureId: "settings.navigation",
-                                    action: "open_onboarding",
-                                    trigger: "button",
-                                  },
-                                  operation: openOccupationOnboarding,
-                                  completed: { resultSource: "local_commit" },
-                                  failureStage: "dialog_open",
-                                })
-                              }
-                            />
+                            <>
+                              <GeneralSectionContent
+                                localePreference={localePreference}
+                                interfaceMode={interfaceMode}
+                                setInterfaceMode={setInterfaceMode}
+                                isDesktop={isDesktop}
+                                isWindowsDesktop={isWindowsDesktop}
+                                isLinuxDesktop={isLinuxDesktop}
+                                linuxCloseToTray={linuxCloseToTray}
+                                platform={platform}
+                                notificationEnabled={notificationEnabled}
+                                notificationSoundEnabled={notificationSoundEnabled}
+                                closeToTrayOnWindows={closeToTrayOnWindows}
+                                keepAwakeWhileRunning={
+                                  sharedSettings?.keepAwakeWhileRunning ?? false
+                                }
+                                mobilePushEnabled={sharedSettings?.mobilePushEnabled ?? true}
+                                onMobilePushEnabledChange={handleMobilePushEnabledChange}
+                                desktopChromiumHardwareAccelerationEnabled={
+                                  desktopChromiumHardwareAccelerationEnabled
+                                }
+                                receivePreviewUpdates={receivePreviewUpdates}
+                                autoDownloadAndInstallUpdates={autoDownloadAndInstallUpdates}
+                                dataBaseDir={dataBaseDir}
+                                terminalInheritSystemProfile={terminalInheritSystemProfile}
+                                terminalFontFamily={terminalFontFamily}
+                                integratedTerminalShell={integratedTerminalShell}
+                                integratedTerminalShellOptions={integratedTerminalShellOptions}
+                                httpProxy={httpProxy}
+                                httpProxyNoProxy={httpProxyNoProxy}
+                                httpProxyCaCertPath={httpProxyCaCertPath}
+                                defaultHomeDir={defaultHomeDir}
+                                showIntegratedTerminalShell={hostPlatform === "win32"}
+                                setLocalePreference={handleFooterLocaleChange}
+                                setNotificationEnabled={(enabled) =>
+                                  runUserAction({
+                                    input: {
+                                      featureId: "settings.notification",
+                                      action: "toggle_notification",
+                                      trigger: "switch",
+                                    },
+                                    operation: () => setNotificationEnabled(enabled),
+                                    completed: {
+                                      resultSource: "local_commit",
+                                      stateAfter: enabled ? "enabled" : "disabled",
+                                    },
+                                    failureStage: "local_commit",
+                                  })
+                                }
+                                setNotificationSoundEnabled={(enabled) =>
+                                  runUserAction({
+                                    input: {
+                                      featureId: "settings.notification",
+                                      action: "toggle_notification_sound",
+                                      trigger: "switch",
+                                    },
+                                    operation: () => setNotificationSoundEnabled(enabled),
+                                    completed: {
+                                      resultSource: "local_commit",
+                                      stateAfter: enabled ? "enabled" : "disabled",
+                                    },
+                                    failureStage: "local_commit",
+                                  })
+                                }
+                                onDataBaseDirChange={handleDataBaseDirChange}
+                                onSelectDataBaseDir={selectDirectory}
+                                onTerminalInheritSystemProfileChange={
+                                  handleTerminalInheritSystemProfileChange
+                                }
+                                onTerminalFontFamilyChange={handleTerminalFontFamilyChange}
+                                onIntegratedTerminalShellChange={
+                                  handleIntegratedTerminalShellChange
+                                }
+                                onHttpProxyChange={handleHttpProxyChange}
+                                onHttpProxyNoProxyChange={handleHttpProxyNoProxyChange}
+                                onHttpProxyCaCertPathChange={handleHttpProxyCaCertPathChange}
+                                onCloseToTrayOnWindowsChange={handleCloseToTrayOnWindowsChange}
+                                onKeepAwakeWhileRunningChange={handleKeepAwakeWhileRunningChange}
+                                onDesktopChromiumHardwareAccelerationChange={
+                                  handleDesktopChromiumHardwareAccelerationChange
+                                }
+                                onReceivePreviewUpdatesChange={handleReceivePreviewUpdatesChange}
+                                onAutoDownloadAndInstallUpdatesChange={
+                                  handleAutoDownloadAndInstallUpdatesChange
+                                }
+                                onOpenOnboardingDialog={() =>
+                                  runUserAction({
+                                    input: {
+                                      featureId: "settings.navigation",
+                                      action: "open_onboarding",
+                                      trigger: "button",
+                                    },
+                                    operation: openOccupationOnboarding,
+                                    completed: { resultSource: "local_commit" },
+                                    failureStage: "dialog_open",
+                                  })
+                                }
+                              />
+                              <NewFileEncodingSection
+                                workspacePath={activeWorkspacePath}
+                                workspaceIdentity={activeWorkspaceIdentity}
+                              />
+                            </>
                           ) : activeSection === "agentBehavior" ? (
                             <AgentBehaviorSectionContent
                               toolSearchMode={toolSearchMode}

@@ -7,6 +7,7 @@ import type {
 } from "@zcode/contracts";
 import type { SessionControlBinding } from "./session-control/contract.js";
 import type { McpToolUiDescriptor } from "@zcode/shared/mcp-apps";
+import type { NewFileEncoding } from "@zcode/shared";
 // ============================================================
 // Tool Types - Core tool types for registry and executor
 // ============================================================
@@ -261,6 +262,11 @@ export interface ToolExecutionContext {
   setWorkingDirectory?: (cwd: string) => Promise<void> | void;
   workingDirectory: string;
   workspaceRoot: string;
+  /**
+   * 新建文件的默认编码（工作区设置 > 全局设置 > utf8）。
+   * 仅用于「目标文件不存在」的分支；覆盖或编辑已有文件时一律沿用读到的原编码。
+   */
+  newFileEncoding?: NewFileEncoding;
   workspaceIdentity?: string;
   /** 会话所属 workspace 的 key；受管 worktree 会话 = 项目，不等于 workingDirectory。 */
   workspaceKey?: string;

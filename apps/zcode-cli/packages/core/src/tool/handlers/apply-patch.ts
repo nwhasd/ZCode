@@ -15,6 +15,7 @@ import {
   type TraceContext,
 } from "@zcode/contracts";
 import { createStructuredPatch } from "../diff.js";
+import { newFileEncodingWriteOptions } from "@zcode/shared";
 import { derivePatchedContent } from "../patch-apply.js";
 import { parseStructuredPatch, type ParsedPatch } from "../patch-parser.js";
 import { resolveWorkspacePath } from "../path-policy.js";
@@ -77,6 +78,9 @@ export const applyPatchHandler: ToolHandler = async (input, context) => {
     changes.push(await verifySection(section, context, trace));
   }
 
+  // 编码策略：Add File 是唯一「新建文件」的分支，用设置里的默认编码；
+  // Update / Move 的 change.encoding 来自读到的原文件，保持原编码不变。
+  const newFileOptions = newFileEncodingWriteOptions(context.newFileEncoding);
   for (const change of changes) {
     if (change.type === "delete") {
       await fileSystemPort.removeFile(
@@ -87,11 +91,13 @@ export const applyPatchHandler: ToolHandler = async (input, context) => {
     }
 
     const targetPath = change.movePath ?? change.filePath;
+    const isNewFile = change.type === "add";
     await fileSystemPort.writeTextFile(
       {
         path: targetPath,
         content: change.newContent,
-        encoding: change.encoding,
+        // Add 是唯一的新建分支；Update / Move 必须用读到的原编码。
+        encoding: isNewFile ? newFileOptions.encoding : change.encoding,
         lineEndings: change.lineEndings,
         createParents: true,
         atomic: true,
