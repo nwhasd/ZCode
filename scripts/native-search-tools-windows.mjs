@@ -40,7 +40,9 @@ export function resolveNativeWindowsBuildConfig({
   return {
     arch: normalizedArch,
     cmake: env.CMAKE?.trim() || "cmake",
-    generator: "Visual Studio 17 2022",
+    // 原因：generator 名称与已安装的 VS 版本强绑定。CI 默认 VS 2022，本地可能是 VS 2026，
+    // 允许通过 ZCODE_VS_GENERATOR 覆盖，避免硬编码在更新版本 VS 上直接失败。
+    generator: env.ZCODE_VS_GENERATOR?.trim() || "Visual Studio 17 2022",
     generatorArchitecture: normalizedArch === "arm64" ? "ARM64" : "x64",
     hostArch: normalizedHostArch,
     platform: normalizedPlatform,

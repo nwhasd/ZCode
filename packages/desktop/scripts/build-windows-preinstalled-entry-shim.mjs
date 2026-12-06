@@ -141,7 +141,9 @@ async function build(outputDir, targetArch, source, deadline) {
         "-B",
         buildDir,
         "-G",
-        "Visual Studio 17 2022",
+        // 原因：generator 名称与已安装的 VS 版本强绑定（VS 2022 是 17 2022，VS 2026 是 18 2026）。
+        // 保留 CI 默认值，允许通过 ZCODE_VS_GENERATOR 覆盖，避免更新版本 VS 上找不到 v143 工具集。
+        process.env.ZCODE_VS_GENERATOR || "Visual Studio 17 2022",
         "-A",
         targetArch === "arm64" ? "ARM64" : "x64",
         `-DZCODE_SHIM_OUTPUT_DIR=${builtDir.replaceAll("\\", "/")}`,

@@ -12,13 +12,17 @@ export function resolveRuntimeHostBuild(
   arch,
   hostPlatform = process.platform,
   compiler = process.env.ZCODE_WINDOWS_CXX,
+  // 原因：generator 名称与已安装的 VS 版本强绑定。CI 是 VS 2022，但本地开发机可能是
+  // VS 2026（generator "Visual Studio 18 2026"），硬编码 17 2022 会让 CMake 找不到实例
+  // 直接失败。这里保留 CI 默认值，同时允许通过 ZCODE_VS_GENERATOR 覆盖。
+  vsGenerator = process.env.ZCODE_VS_GENERATOR || "Visual Studio 17 2022",
 ) {
   if (arch !== "x64" && arch !== "arm64")
     throw new Error(`Unsupported runtime host architecture: ${arch}`);
   return {
     configureArgs:
       hostPlatform === "win32"
-        ? ["-G", "Visual Studio 17 2022", "-A", arch === "arm64" ? "ARM64" : "x64"]
+        ? ["-G", vsGenerator, "-A", arch === "arm64" ? "ARM64" : "x64"]
         : [
             "-DCMAKE_SYSTEM_NAME=Windows",
             `-DCMAKE_CXX_COMPILER=${compiler || (arch === "arm64" ? "aarch64-w64-mingw32-clang++" : "x86_64-w64-mingw32-g++")}`,
