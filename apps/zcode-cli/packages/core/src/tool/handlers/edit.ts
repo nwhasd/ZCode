@@ -1,3 +1,4 @@
+import { performFileMutation } from "../executor/timeout.js";
 /* eslint-disable max-lines -- Edit 工具需要集中维护文本匹配、read-before-edit 与写回状态，避免 bugfix 期间拆分扩大行为面。 */
 // ============================================================
 // Edit Tool Handler
@@ -548,20 +549,37 @@ async function writeEditResult(input: {
   // 编码策略：编辑已有文件时沿用原编码（不改变文件编码）；只有 input.read 缺席
   // （old_string 为空且文件不存在，即由 Edit 创建新文件）才用新建文件默认编码。
   const newFileOptions = newFileEncodingWriteOptions(input.context.newFileEncoding);
-  const writeResult = await fileSystemPort.writeTextFile(
+  const writeResult = await performFileMutation(
+    input.context,
     {
       path: input.filePath,
-      content: contentToWrite,
-      // read 缺席才是新建（old_string 为空且文件不存在）；已有文件一律沿用读到的编码。
-      encoding: input.read ? input.read.encoding : newFileOptions.encoding,
-      lineEndings: input.read?.lineEndings ?? detectLineEndings(input.originalFile),
-      createParents: true,
-      atomic: true,
-      expectedRevision: input.read?.revision,
-      ...(symlinkFreeBase === undefined ? {} : { symlinkFreeBase }),
-      trace: createEditTrace(input.context),
+      beforeContent: input.read ? input.originalFile : null,
+      beforeEncoding: input.read?.encoding,
+      beforeLineEndings: input.read?.lineEndings,
+      afterContent: contentToWrite,
+      existedBefore: input.read !== undefined,
+      structuredPatch: createStructuredPatch({
+        filePath: input.filePath,
+        oldContent: input.originalFile,
+        newContent: contentToWrite,
+      }),
     },
-    { signal: input.context.abortSignal },
+    () =>
+      fileSystemPort.writeTextFile(
+        {
+          path: input.filePath,
+          content: contentToWrite,
+          // 新建分支使用默认编码；编辑已有文件时沿用读到的编码。
+          encoding: input.read ? input.read.encoding : newFileOptions.encoding,
+          lineEndings: input.read?.lineEndings ?? detectLineEndings(input.originalFile),
+          createParents: true,
+          atomic: true,
+          expectedRevision: input.read?.revision,
+          ...(symlinkFreeBase === undefined ? {} : { symlinkFreeBase }),
+          trace: createEditTrace(input.context),
+        },
+        { signal: input.context.abortSignal },
+      ),
   );
   const fsWriteMs = elapsedMsSince(writeStartedAt);
 

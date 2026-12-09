@@ -1,3 +1,4 @@
+import { performFileMutation } from "../executor/timeout.js";
 // ============================================================
 // Write Tool Handler
 // ============================================================
@@ -146,21 +147,37 @@ export const writeHandler: ToolHandler = async (input, context) => {
   })
     ? context.workingDirectory
     : undefined;
-  const writeResult = await fileSystemPort.writeTextFile(
+  const writeResult = await performFileMutation(
+    context,
     {
       path: filePath,
-      content: contentToWrite,
-      // 只有目标文件不存在（originalFile === null）才算新建；已有文件一律用读到的原编码，
-      // 即使某个 port 没返回 encoding 也不能回落到设置值，否则会改写已有文件的编码。
-      encoding: originalFile === null ? newFileOptions.encoding : originalEncoding,
-      lineEndings: originalLineEndings,
-      createParents: true,
-      atomic: true,
-      expectedRevision: originalRevision,
-      ...(symlinkFreeBase === undefined ? {} : { symlinkFreeBase }),
-      trace: createWriteTrace(context),
+      beforeContent: originalFile,
+      beforeEncoding: originalEncoding,
+      beforeLineEndings: originalLineEndings,
+      afterContent: contentToWrite,
+      existedBefore: originalFile !== null,
+      structuredPatch: createStructuredPatch({
+        filePath,
+        oldContent: originalFile ?? "",
+        newContent: contentToWrite,
+      }),
     },
-    { signal: context.abortSignal },
+    () =>
+      fileSystemPort.writeTextFile(
+        {
+          path: filePath,
+          content: contentToWrite,
+          // 仅新建文件使用默认编码；已有文件即使端口缺少编码元数据也不回落到默认值。
+          encoding: originalFile === null ? newFileOptions.encoding : originalEncoding,
+          lineEndings: originalLineEndings,
+          createParents: true,
+          atomic: true,
+          expectedRevision: originalRevision,
+          ...(symlinkFreeBase === undefined ? {} : { symlinkFreeBase }),
+          trace: createWriteTrace(context),
+        },
+        { signal: context.abortSignal },
+      ),
   );
   const fsWriteMs = elapsedMsSince(writeStartedAt);
 
