@@ -373,12 +373,15 @@ export function createGitCommandProvider(options?: {
         signal: NodeJS.Signals | null,
       ): GitCommandExecutionResult {
         const durationMs = Date.now() - startedAt;
+        // 输出被截断或进程被超时杀掉时，最后一个 chunk 可能停在一个多字节字符中间：
+        // 这不是「非法编码」的证据，要告诉解码器按截断处理，否则整段输出会被改判成 GBK。
+        const tailMayBeIncomplete = outputTruncated || timedOut;
         return {
           binaryPath: params.binaryPath,
           cwd: params.cwd,
           args: params.logicalArgs,
-          stdout: decodeGitOutput(stdoutChunks),
-          stderr: decodeGitOutput(stderrChunks),
+          stdout: decodeGitOutput(stdoutChunks, tailMayBeIncomplete),
+          stderr: decodeGitOutput(stderrChunks, tailMayBeIncomplete),
           exitCode,
           signal,
           durationMs,
@@ -634,10 +637,11 @@ export function createGitCommandProvider(options?: {
  *
  * git 把文件字节原样吐出来（diff 里既有 ASCII 头，也有文件内容），所以不能假定 UTF-8。
  * 复用文件预览的识别逻辑：严格 UTF-8 优先，失败再按 GBK 等中文编码回退。
+ * `truncatedTail` 透传「输出被我们截断」的事实，避免半个字符让整段 diff 被误判成 GBK。
  */
-function decodeGitOutput(chunks: readonly Buffer[]): string {
+function decodeGitOutput(chunks: readonly Buffer[], truncatedTail: boolean): string {
   if (chunks.length === 0) {
     return "";
   }
-  return decodeTextFileBytes(Buffer.concat(chunks)).content;
+  return decodeTextFileBytes(Buffer.concat(chunks), { truncatedTail }).content;
 }

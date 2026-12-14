@@ -586,10 +586,15 @@ export function createFileService(options: CreateFileServiceOptions = {}): IFile
         const { bytesRead } = await handle.read(buffer, 0, readLength, offset);
         const chunk = buffer.subarray(0, bytesRead);
         const isBinary = isProbablyBinary(chunk);
+        const truncated = offset + bytesRead < fileStat.size;
         // 修复乱码：GBK（Windows 记事本 / 早期 VS 的默认代码页）文件此前被一律按 UTF-8 解码，
         // 中文全变成 U+FFFD。这里按“严格 UTF-8 → GBK”的顺序识别实际编码，并把结果回传，
         // 供预览区提示当前文件不是 UTF-8。
-        const decoded = isBinary ? { content: "", encoding: "utf-8" as const } : decodeTextFileBytes(chunk);
+        // 截断（truncated）必须传给解码器：大文件只读到上限为止，末尾可能落在中文 3 字节字符中间，
+        // 若不告知，严格 UTF-8 校验会失败并把整段前缀改判成 GBK，预览反而整篇乱码。
+        const decoded = isBinary
+          ? { content: "", encoding: "utf-8" as const }
+          : decodeTextFileBytes(chunk, { truncatedTail: truncated });
         // 性能说明：文本读取始终受 MAX_TEXT_READ_BYTES 硬上限约束，调用方可据 truncated 决定如何展示，
         // 避免大文件或远程文件一次性 readFile 把 utility process 和 renderer 一起拖慢。
         return {
@@ -599,7 +604,7 @@ export function createFileService(options: CreateFileServiceOptions = {}): IFile
           offset,
           bytesRead,
           totalBytes: fileStat.size,
-          truncated: offset + bytesRead < fileStat.size,
+          truncated,
           isBinary,
         };
       } finally {
