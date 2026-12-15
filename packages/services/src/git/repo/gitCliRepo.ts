@@ -18,6 +18,7 @@ import type {
   GitPushResult,
 } from "@zcode/shared";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
+import { decodeTextFileBytes } from "../../file/textEncoding.js";
 import {
   DEFAULT_GIT_COMMAND_TIMEOUT_MS,
   DEFAULT_GIT_DIFF_BYTES,
@@ -183,7 +184,9 @@ async function readWorkingTreePreviewContent(absolutePath: string): Promise<stri
       return null;
     }
 
-    const content = await readFile(absolutePath, "utf-8");
+    // 修复原因：工作区文件此前按 UTF-8 直接读，GBK 仓库的 unstaged/branch diff 预览 after 侧
+    // 会是乱码，而 git show 的 before 侧已走 decodeTextFileBytes，两侧口径不一致。
+    const content = decodeTextFileBytes(await readFile(absolutePath)).content;
     return isPreviewableText(content) ? content : null;
   } catch {
     // 文件删除和原子保存窗口都会让 stat/readFile 失败；这里不能猜成合法空文件。

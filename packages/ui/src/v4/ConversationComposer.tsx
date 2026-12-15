@@ -130,6 +130,7 @@ import {
   isPdfChatComposerAttachment,
   isMediaChatComposerAttachment,
   isVideoChatComposerAttachment,
+  readAttachmentTextFile,
   type ChatComposerAttachment,
 } from "@/lib/chatAttachments.js";
 import {
@@ -2293,7 +2294,8 @@ function ConversationComposerImpl({
         setFileAttachmentPreview({
           filename: attachment.filename,
           mediaType: "text/plain",
-          textContent: await attachment.file.text(),
+          // 与右侧附件预览共用编码识别：无右侧面板时此前用 File.text() 按 UTF-8 解码，GBK 附件会乱码。
+          textContent: await readAttachmentTextFile(attachment.file),
         });
         setFileAttachmentPreviewOpen(true);
       } catch (error) {

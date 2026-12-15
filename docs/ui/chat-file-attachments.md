@@ -221,10 +221,11 @@ row.attachments
     只剩文件名。Agent 解析读取位置时只把绝对路径当原始位置，其余沿用已授权的 live row ref。
   - 桌面本地附件是零拷贝路径引用，预览读的是磁盘上的当前内容，不是发送时的快照，与已发送
     PDF、视频的现状一致（2026-11-23 程翯确认）。
-  - 附件文本读取（已发送附件与输入框 Blob）与工作区文件预览共用 `@zcode/shared` 的
-    `decodeTextFileBytes`：按 BOM 分流，再「严格 UTF-8 → GBK」识别编码；读取被截断时传
-    `truncatedTail`，避免末尾半个多字节字符把整段前缀误判成 GBK。不能裸用 `new TextDecoder()`
-    按 UTF-8 解码，否则 GBK 附件会整篇乱码。
+  - 附件文本读取与工作区文件预览共用 `@zcode/shared` 的 `decodeTextFileBytes`：按 BOM 分流，再
+    「严格 UTF-8 → GBK」识别编码；读取被截断时传 `truncatedTail`，避免末尾半个多字节字符把整段
+    前缀误判成 GBK。覆盖全部附件文本入口：右侧面板（已发送附件与输入框 Blob）、无右侧面板时的
+    文本弹窗（输入框附件与已发送附件）、以及无本机路径文本附件发送时的 `textContent` 读取。
+    不能裸用 `new TextDecoder()` / `File.text()` 按 UTF-8 解码，否则 GBK 附件会整篇乱码。
   - 输入框附件：有本机路径时（桌面文件选择器加入的非图片文件只有路径、没有 `File`）一律按本机路径读取，
     不把 `File` 当内容；路径来自本机文件选择器，远程工作区下也用本机 host（base services）读取。
     没有路径时把 `File`（编辑态 session-owned 媒体则是 Blob URL 取回的 `Blob`）放进 tab；

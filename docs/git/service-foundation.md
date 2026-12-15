@@ -185,6 +185,8 @@ packages/services/src/git/
 
 这样上层在拿 diff 时不需要额外特判“这是 untracked 文件”。
 
+diff 全文预览（`beforeContent` / `afterContent`）与命令输出统一走 `decodeTextFileBytes` 识别编码（严格 UTF-8 优先，失败回退 GBK），工作区文件与 `git show` 侧口径一致；`onOutput` 流式进度同样按累计字节解码，不逐块裸按 UTF-8 解码。
+
 ### 5. 写操作
 
 当前 repo 层已经实现以下真实 Git 写操作：

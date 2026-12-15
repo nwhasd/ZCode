@@ -510,7 +510,11 @@ The preview shows the artifact itself, by kind and content type:
 
 Bytes are read only within limits: text up to 256 KiB, images up to 4 MiB; beyond that the
 glyph is drawn without reading. Of a text artifact only the first 8 KiB are decoded and the
-first 1,600 characters shown. While bytes are in flight the frame stays blank; a read error
+first 1,600 characters shown. Text artifacts are decoded with the shared
+`decodeTextFileBytes` (BOM, strict UTF-8, then GBK), same as workspace file preview; the
+8 KiB head passes `truncatedTail` so a cut multi-byte character cannot flip the whole head
+to GBK. The artifact tab body and copy button decode the full bytes with the same helper.
+While bytes are in flight the frame stays blank; a read error
 falls back to the glyph. A preset preview stays blank until its spec arrives from the
 journal. Only the frames that are drawn read bytes: on the card the deliverable row alone, in the
 pane the row or the gallery's tiles; index lines and the "N more" line never do.

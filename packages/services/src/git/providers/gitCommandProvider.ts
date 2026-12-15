@@ -352,6 +352,7 @@ export function createGitCommandProvider(options?: {
     return await new Promise<GitCommandExecutionResult>((resolve) => {
       const stdoutChunks: Buffer[] = [];
       const stderrChunks: Buffer[] = [];
+      const streamedLength = { stdout: 0, stderr: 0 };
       let stdoutBytes = 0;
       let stderrBytes = 0;
       let timedOut = false;
@@ -460,13 +461,28 @@ export function createGitCommandProvider(options?: {
           return;
         }
 
-        params.onOutput?.({ stream: target, text: chunk.toString("utf-8") });
         if (target === "stdout") {
           stdoutChunks.push(chunk);
           stdoutBytes += byteLength;
         } else {
           stderrChunks.push(chunk);
           stderrBytes += byteLength;
+        }
+
+        if (params.onOutput) {
+          // 流式进度与最终 stdout/stderr 共用同一套编码识别：不能逐 chunk 裸按 UTF-8 解，
+          // 否则 GBK 输出和跨 chunk 的多字节字符都会出现 U+FFFD。按累计字节解码后只追加新增部分。
+          const chunks = target === "stdout" ? stdoutChunks : stderrChunks;
+          const decoded = decodeTextFileBytes(Buffer.concat(chunks), {
+            truncatedTail: true,
+          }).content;
+          // 末尾 U+FFFD 可能只是当前 chunk 截断的多字节序列，等后续字节到齐再发，避免把半个字符钉死。
+          const stable = decoded.endsWith("\uFFFD") ? decoded.slice(0, -1) : decoded;
+          const emitted = streamedLength[target];
+          if (stable.length > emitted) {
+            streamedLength[target] = stable.length;
+            params.onOutput({ stream: target, text: stable.slice(emitted) });
+          }
         }
       };
 

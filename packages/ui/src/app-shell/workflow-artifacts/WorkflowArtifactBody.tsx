@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo } from "react";
-import type { FileBinaryPreview } from "@zcode/shared";
+import { decodeTextFileBytes, type FileBinaryPreview } from "@zcode/shared";
 import { CodeBlock } from "@/components/ai-elements/code-block.js";
 import { MessageResponse } from "@/components/ai-elements/message.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -162,7 +162,8 @@ function WorkflowArtifactContent({
   const pptxLabels = usePptxViewerLabels();
   const contentType = artifact.contentType ?? "application/octet-stream";
 
-  // 文本三态（markdown / 代码 / html 源）共用一次解码。TextDecoder 在 renderer 里恒在。
+  // 文本三态（markdown / 代码 / html 源）共用一次解码。产物字节可来自工作区任意文件
+  // （artifact.file 按扩展名定 content type），与文件预览共用编码识别，避免 GBK 文本产物乱码。
   const text = useMemo(() => {
     if (
       contentType !== "text/markdown" &&
@@ -171,7 +172,7 @@ function WorkflowArtifactContent({
     ) {
       return undefined;
     }
-    return new TextDecoder().decode(bytes);
+    return decodeTextFileBytes(bytes).content;
   }, [bytes, contentType]);
 
   // office 查看器只吃 `FileBinaryPreview.dataBase64`，所以这里走一次回程编码。

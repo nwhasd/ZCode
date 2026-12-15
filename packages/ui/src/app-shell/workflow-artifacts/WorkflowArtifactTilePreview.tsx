@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { decodeTextFileBytes } from "@zcode/shared";
 import { MessageResponse } from "@/components/ai-elements/message.js";
 import {
   artifactFileBadge,
@@ -94,9 +95,12 @@ export function csvPreviewRows(text: string): string[][] {
 }
 
 function decodeHead(bytes: Uint8Array): string {
-  return new TextDecoder()
-    .decode(bytes.subarray(0, TEXT_DECODE_BYTES))
-    .slice(0, TEXT_PREVIEW_CHARS);
+  const prefix = bytes.subarray(0, TEXT_DECODE_BYTES);
+  // 与文件预览共用编码识别；只取前缀时告诉解码器末尾可能不完整，避免半个 UTF-8 字符把整段误判成 GBK。
+  return decodeTextFileBytes(prefix, { truncatedTail: bytes.length > prefix.length }).content.slice(
+    0,
+    TEXT_PREVIEW_CHARS,
+  );
 }
 
 /** 空白占位：字节在路上。测试与调用方据它区分「还没到」与「画不了」。 */

@@ -27,7 +27,7 @@ import {
   TrendingUpDownIcon,
   XIcon,
 } from "lucide-react";
-import { parseAutomationRunId } from "@zcode/shared";
+import { decodeTextFileBytes, parseAutomationRunId } from "@zcode/shared";
 import {
   TID_V4_EDIT,
   TID_V4_EDIT_ATTACHMENT_REMOVE,
@@ -458,7 +458,8 @@ const UserInputAttachmentList = memo(function UserInputAttachmentList({
       setTextPreview({
         filename: attachment.fileName,
         mediaType: "text/plain",
-        textContent: new TextDecoder().decode(result.bytes),
+        // 无右侧面板时的已发送文本附件弹窗：与右侧附件预览共用编码识别，避免 GBK 附件乱码。
+        textContent: decodeTextFileBytes(result.bytes).content,
       });
     } catch (error) {
       if (!controller.signal.aborted) {

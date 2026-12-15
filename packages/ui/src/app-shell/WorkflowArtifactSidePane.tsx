@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { TID_WORKFLOW_ARTIFACT_PANE } from "@zcode/shared";
+import { decodeTextFileBytes, TID_WORKFLOW_ARTIFACT_PANE } from "@zcode/shared";
 import type { WorkflowRunArtifactSummary } from "@zcode/shared/zcode-protocol-v4";
 import { ChevronLeftIcon, ChevronRightIcon, CopyIcon, FolderOpenIcon } from "lucide-react";
 import { Button } from "@/components/ui/button.js";
@@ -229,8 +229,9 @@ function WorkflowArtifactView({
     !preset && bytesState.bytes !== null && isTextArtifactContentType(artifact.contentType);
   const handleCopy = useCallback(() => {
     if (bytesState.bytes === null) return;
+    // 复制正文与产物 tab 正文共用编码识别，避免 GBK 文本产物复制出来是乱码。
     void navigator.clipboard
-      ?.writeText(new TextDecoder().decode(bytesState.bytes))
+      ?.writeText(decodeTextFileBytes(bytesState.bytes).content)
       .then(() => setCopied(true))
       .catch(() => undefined);
   }, [bytesState.bytes]);

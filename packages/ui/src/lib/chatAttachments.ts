@@ -1,6 +1,7 @@
 /* oxlint-disable eslint(max-lines) -- Composer 附件的收集、恢复和序列化必须共享同一套 MIME/大小边界。 */
 import { nanoid } from "nanoid";
 import {
+  decodeTextFileBytes,
   VIDEO_INPUT_MAX_BYTES,
   type CreateTempTextAttachmentResult,
   type ZCodePromptAttachment,
@@ -504,8 +505,16 @@ export function isMediaChatComposerAttachment(attachment: ChatComposerAttachment
   return isImageChatComposerAttachment(attachment) || isVideoChatComposerAttachment(attachment);
 }
 
+/**
+ * 读取文本附件字节并按与工作区文件预览一致的规则识别编码（BOM → 严格 UTF-8 → GBK）。
+ * 发送前的 textContent 与无右侧面板时的预览弹窗共用，不能裸用 `File.text()` 按 UTF-8 解码。
+ */
+export async function readAttachmentTextFile(file: File): Promise<string> {
+  return decodeTextFileBytes(new Uint8Array(await file.arrayBuffer())).content;
+}
+
 async function readAttachmentText(file: File): Promise<string> {
-  const text = await file.text();
+  const text = await readAttachmentTextFile(file);
   return text.length > INLINE_TEXT_ATTACHMENT_MAX_CHARS
     ? `${text.slice(0, INLINE_TEXT_ATTACHMENT_MAX_CHARS)}\n\n[内容过长，已截断]`
     : text;
