@@ -10,6 +10,8 @@ export {
   resolveZcodeHomeDir,
 } from "./newFileEncoding.js";
 export type { NewFileEncoding, WorkspaceSettingsFile } from "./newFileEncoding.js";
+export { decodeTextFileBytes } from "./textEncoding.js";
+export type { TextFileEncoding, DecodedTextFile, DecodeTextFileOptions } from "./textEncoding.js";
 export * from "./networkCapture.js";
 export type {
   CloudContentPayload,

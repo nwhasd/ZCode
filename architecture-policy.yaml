@@ -2108,6 +2108,10 @@ global:
   acceptedUpstreamSnapshot: scripts/architecture/upstream-snapshot.json
 
 exceptions:
+  - id: shared-text-encoding-attachment-preview
+    rule: unmanaged-new-file
+    paths: [packages/shared/src/textEncoding.ts]
+    reason: 文本编码识别从 services 下沉为 browser-safe 纯函数，供 renderer 附件预览与 services 文件/git 解码共用同一实现，避免 GBK 识别逻辑在两条读取路径各写一份而漂移；单一函数无依赖，不接管整个 shared 包。
   - id: official-glm54-model-id-catalog-edit
     rule: unmanaged-new-file
     paths: [packages/shared/src/official-glm-model-id.ts]

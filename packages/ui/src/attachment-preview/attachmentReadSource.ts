@@ -1,4 +1,4 @@
-import type { FileTextSlice } from "@zcode/shared";
+import { decodeTextFileBytes, type FileTextSlice } from "@zcode/shared";
 import { encodeBytesToBase64 } from "@/hooks/useWorkflowRunArtifactBytes.js";
 import { logger } from "@/logger.js";
 import type { PreviewPaneReadSource } from "@/PreviewPane.js";
@@ -48,13 +48,20 @@ function createAttachmentFileService(
     const length = Math.max(0, Math.min(params.length ?? totalBytes, totalBytes - offset));
     const bytes = length > 0 ? await reader.readRange(offset, length) : new Uint8Array(0);
     const isBinary = isProbablyBinary(bytes);
+    const truncated = offset + bytes.byteLength < totalBytes;
+    // 与工作区文件预览共用同一套编码识别：GBK（记事本 / 早期 VS）附件此前被裸 TextDecoder
+    // 一律按 UTF-8 解，中文变 U+FFFD。传 truncatedTail 避免末尾半个字符把整篇误判成 GBK。
+    const decoded = isBinary
+      ? { content: "", encoding: "utf-8" }
+      : decodeTextFileBytes(bytes, { truncatedTail: truncated });
     return {
       path: params.path,
-      content: isBinary ? "" : new TextDecoder().decode(bytes),
+      content: decoded.content,
+      encoding: decoded.encoding,
       offset,
       bytesRead: bytes.byteLength,
       totalBytes,
-      truncated: offset + bytes.byteLength < totalBytes,
+      truncated,
       isBinary,
     };
   };
